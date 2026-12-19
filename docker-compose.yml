@@ -1,0 +1,62 @@
+services:
+  wazuh.indexer:
+    image: opensearchproject/opensearch:2.13.0
+    hostname: wazuh.indexer
+    container_name: wazuh.indexer
+    restart: unless-stopped
+    environment:
+      DISABLE_INSTALL_DEMO_CONFIG: "true"
+      DISABLE_SECURITY_PLUGIN: "true"
+      OPENSEARCH_JAVA_OPTS: "-Xms1g -Xmx1g"
+      discovery.type: single-node
+    mem_limit: "2147483648"
+    ports:
+      - "9200:9200"
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+      nofile:
+        soft: 65536
+        hard: 65536
+    volumes:
+      - opensearch-data:/usr/share/opensearch/data
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin}
+    depends_on:
+      - wazuh.indexer
+    volumes:
+      - grafana-data:/var/lib/grafana
+
+  netalertx:
+    image: ghcr.io/jokob-sk/netalertx:latest
+    container_name: netalertx
+    network_mode: host
+    restart: unless-stopped
+    cap_add:
+      - CHOWN
+      - SETGID
+      - SETUID
+      - NET_ADMIN
+      - NET_RAW
+    environment:
+      PORT: "20211"
+      TZ: Africa/Casablanca
+    mem_limit: "314572800"
+    volumes:
+      - netalertx-config:/app/config
+      - netalertx-db:/app/db
+
+volumes:
+  opensearch-data: null
+  grafana-data: null
+  netalertx-config: null
+  netalertx-db: null

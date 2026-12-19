@@ -1,0 +1,12 @@
+# Backup files
+docker-compose.yml.bak
+
+# Environment secrets
+.env
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
